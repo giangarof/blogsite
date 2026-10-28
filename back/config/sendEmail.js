@@ -16,3 +16,6 @@ export const sendEmail = async (to, subject, text) => {
 		text,
 	});
 };
+
+console.log(process.env.EMAIL_USER);
+console.log(process.env.EMAIL_PASS);

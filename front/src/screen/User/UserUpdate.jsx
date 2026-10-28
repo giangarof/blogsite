@@ -1,91 +1,143 @@
-//react
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-
-//dependencies
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-//MUI
-import { Textarea } from "@mui/joy";
 import {
+	Alert,
 	Box,
-	Card,
 	Button,
-	CardContent,
-	CardMedia,
-	Typography,
-	Tooltip,
-	Hidden,
+	Container,
 	Grid,
+	Paper,
+	Stack,
 	TextField,
+	Typography,
 } from "@mui/material";
 
-//components
-import CircularIndeterminate from "../../components/Spinner";
-import ReactQuill, { Quill } from "react-quill";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+
+import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import "../../quill.css";
 
+import CircularIndeterminate from "../../components/Spinner";
+
+const pageStyles = {
+	minHeight: "100vh",
+	py: { xs: 4, md: 8 },
+	bgcolor: "#F7F7F5",
+};
+
+const cardStyles = {
+	p: { xs: 3, sm: 4, md: 5 },
+	borderRadius: 4,
+	bgcolor: "#FFFFFF",
+	border: "1px solid #E5E5E5",
+	boxShadow: "0 8px 32px rgba(0, 0, 0, 0.04)",
+};
+
+const fieldStyles = {
+	"& .MuiOutlinedInput-root": {
+		borderRadius: 2,
+		bgcolor: "#FFFFFF",
+		"& fieldset": {
+			borderColor: "#E5E5E5",
+		},
+		"&:hover fieldset": {
+			borderColor: "#A3A3A3",
+		},
+		"&.Mui-focused fieldset": {
+			borderColor: "#111111",
+			borderWidth: 1,
+		},
+	},
+	"& .MuiInputLabel-root.Mui-focused": {
+		color: "#111111",
+	},
+};
+
 const UserUpdate = () => {
 	const navigate = useNavigate();
-	const [isLoading, setIsLoading] = useState(false);
 
-	const fontOptions = [
-		{ label: "Sans Serif", value: "sans-serif" },
-		{ label: "Serif", value: "serif" },
-		{ label: "Monospace", value: "monospace" },
-	];
-
-	const toolbarOptions = [
-		[{ font: fontOptions.map((option) => option.value) }],
-		[{ header: [1, 2, false] }], // Headers
-		["bold", "italic", "underline", "strike"], // Text styles
-		["blockquote", "code-block"], // Block formats
-		[{ list: "ordered" }, { list: "bullet" }], // Lists
-		[{ script: "sub" }, { script: "super" }], // Subscript/Superscript
-		[{ indent: "-1" }, { indent: "+1" }], // Indent/Outdent
-		[{ direction: "rtl" }], // Text direction
-		[{ color: [] }, { background: [] }], // Color dropdowns
-		[{ align: [] }], // Text alignment
-		["clean"], // Clear formatting button
-		["link", "image", "video"], // Insert link/image/video
-	];
-
-	// data to update
 	const [user, setUser] = useState({
 		name: "",
 		username: "",
 		email: "",
 		about: "",
 	});
-	const fetching = async () => {
-		var res = await axios.get(`/api/user/profile`);
 
-		var dataUser = res.data.user;
+	const [isLoading, setIsLoading] = useState(true);
+	const [isSaving, setIsSaving] = useState(false);
+	const [error, setError] = useState("");
+	const [success, setSuccess] = useState("");
 
-		setUser((prev) => ({
-			...prev,
-			name: dataUser.name || "",
-			username: dataUser.username || "",
-			email: dataUser.email || "",
-			about: dataUser.about || "",
-		}));
-	};
+	const fontOptions = ["sans-serif", "serif", "monospace"];
 
-	// const profile = JSON.parse(localStorage.getItem('profile'));
+	const toolbarOptions = [
+		[{ font: fontOptions }],
+		[{ header: [1, 2, false] }],
+		["bold", "italic", "underline", "strike"],
+		["blockquote", "code-block"],
+		[{ list: "ordered" }, { list: "bullet" }],
+		[{ script: "sub" }, { script: "super" }],
+		[{ indent: "-1" }, { indent: "+1" }],
+		[{ direction: "rtl" }],
+		[{ color: [] }, { background: [] }],
+		[{ align: [] }],
+		["clean"],
+		["link", "image", "video"],
+	];
+
 	useEffect(() => {
-		fetching();
+		const fetchProfile = async () => {
+			try {
+				setError("");
+
+				const res = await axios.get("/api/user/profile");
+				const dataUser = res.data.user;
+
+				setUser({
+					name: dataUser.name ?? "",
+					username: dataUser.username ?? "",
+					email: dataUser.email ?? "",
+					about: dataUser.about ?? "",
+				});
+			} catch (err) {
+				console.error("Failed to fetch profile:", err);
+
+				setError(
+					err.response?.data?.message ||
+						"Unable to load your profile. Please try again.",
+				);
+			} finally {
+				setIsLoading(false);
+			}
+		};
+
+		fetchProfile();
 	}, []);
 
-	const handleChange = (e) => {
+	const handleChange = (event) => {
+		const { name, value } = event.target;
+
 		setUser((prev) => ({
 			...prev,
-			[e.target.name]: e.target.value,
+			[name]: value,
 		}));
+
+		setSuccess("");
+		setError("");
 	};
 
-	const submitUpdate = async () => {
-		setIsLoading(true);
+	const handleSubmit = async (event) => {
+		event.preventDefault();
+
+		setIsSaving(true);
+		setError("");
+		setSuccess("");
+
 		try {
 			const formData = {
 				name: user.name,
@@ -94,139 +146,351 @@ const UserUpdate = () => {
 				about: user.about,
 			};
 
-			const res = await axios.put(`/api/user/profile`, formData);
-			const message = res.data.message;
-			sessionStorage.setItem("notification", message);
-			navigate(`/profile`);
-			// location.reload();
-			// console.log(res.data);
-		} catch (error) {
-			// sessionStorage.setItem("notification", message);
-			console.log(error.response.data.message);
+			const res = await axios.put("/api/user/profile", formData);
+
+			sessionStorage.setItem(
+				"notification",
+				res.data.message || "Profile updated successfully.",
+			);
+
+			navigate("/profile");
+		} catch (err) {
+			console.error("Failed to update profile:", err);
+
+			setError(
+				err.response?.data?.message ||
+					"Unable to update your profile. Please try again.",
+			);
 		} finally {
-			setIsLoading(false);
+			setIsSaving(false);
 		}
 	};
 
+	if (isLoading) {
+		return (
+			<Box sx={pageStyles}>
+				<Container maxWidth="md">
+					<Box sx={{ py: 10, textAlign: "center" }}>
+						<CircularIndeterminate />
+						<Typography sx={{ mt: 2, color: "#737373" }}>
+							Loading your profile...
+						</Typography>
+					</Box>
+				</Container>
+			</Box>
+		);
+	}
+
 	return (
-		<Grid container justifyContent="center">
-			<Box
-				sx={{
-					mt: 6,
-					mb: 6,
-					width: { xs: "95%", md: "600px" },
-				}}
-			>
-				<Card
-					elevation={3}
-					sx={{
-						p: 4,
-						borderRadius: 3,
-					}}
-				>
-					<CardContent>
-						<Typography variant="h5" fontWeight={600} mb={3}>
+		<Box sx={pageStyles}>
+			<Container maxWidth="md">
+				<Stack spacing={4}>
+					<Box>
+						<Button
+							component={Link}
+							to="/profile"
+							startIcon={<ArrowBackIcon />}
+							variant="outlined"
+							sx={{
+								color: "#111111",
+								borderColor: "#D4D4D4",
+								borderRadius: 2,
+								px: 2.5,
+								py: 1,
+								textTransform: "none",
+								fontWeight: 600,
+								"&:hover": {
+									bgcolor: "#111111",
+									color: "#FFFFFF",
+									borderColor: "#111111",
+								},
+							}}
+						>
+							Back to Profile
+						</Button>
+					</Box>
+
+					<Box>
+						<Stack
+							direction="row"
+							alignItems="center"
+							spacing={1.5}
+							sx={{ mb: 1.5 }}
+						>
+							<Box
+								sx={{
+									width: 46,
+									height: 46,
+									display: "grid",
+									placeItems: "center",
+									bgcolor: "#111111",
+									color: "#FFFFFF",
+									borderRadius: 2.5,
+								}}
+							>
+								<PersonOutlineIcon />
+							</Box>
+
+							<Typography
+								variant="overline"
+								sx={{
+									color: "#737373",
+									letterSpacing: "2px",
+									fontWeight: 600,
+								}}
+							>
+								ACCOUNT SETTINGS
+							</Typography>
+						</Stack>
+
+						<Typography
+							variant="h3"
+							sx={{
+								fontSize: { xs: "2rem", md: "2.75rem" },
+								fontWeight: 750,
+								letterSpacing: "-1.2px",
+								color: "#111111",
+							}}
+						>
 							Update Profile
 						</Typography>
 
-						<Grid container spacing={3}>
-							{/* Name */}
-							<Grid item xs={12}>
-								<TextField
-									fullWidth
-									label="Name"
-									name="name"
-									value={user.name}
-									onChange={handleChange}
-								/>
-							</Grid>
+						<Typography
+							sx={{
+								mt: 1,
+								color: "#737373",
+								lineHeight: 1.7,
+							}}
+						>
+							Manage your personal information and the content displayed on your
+							profile.
+						</Typography>
 
-							{/* Username */}
-							<Grid item xs={12}>
-								<TextField
-									fullWidth
-									label="Username"
-									name="username"
-									value={user.username}
-									onChange={handleChange}
-								/>
-							</Grid>
+						<Box
+							sx={{
+								width: 56,
+								height: 3,
+								bgcolor: "#111111",
+								mt: 2,
+							}}
+						/>
+					</Box>
 
-							{/* Email */}
-							<Grid item xs={12}>
-								<TextField
-									fullWidth
-									label="Email"
-									name="email"
-									value={user.email}
-									onChange={handleChange}
-								/>
-							</Grid>
+					{error && (
+						<Alert
+							severity="error"
+							onClose={() => setError("")}
+							sx={{ borderRadius: 2 }}
+						>
+							{error}
+						</Alert>
+					)}
 
-							{/* Password */}
-							{/* <Grid item xs={12}>
-								<TextField
-									fullWidth
-									label="New Password"
-									name="password"
-									type="password"
-									value={user.password}
-									onChange={handleChange}
-									helperText="Leave blank to keep current password"
-								/>
-							</Grid> */}
+					{success && (
+						<Alert
+							severity="success"
+							onClose={() => setSuccess("")}
+							sx={{ borderRadius: 2 }}
+						>
+							{success}
+						</Alert>
+					)}
 
-							{/* Admin info */}
-							{/* <Grid item xs={12}>
-								<Typography variant="body2" color="text.secondary">
-									Admin: {user.isAdmin ? "Yes" : "No"}
+					<Paper
+						component="form"
+						onSubmit={handleSubmit}
+						elevation={0}
+						sx={cardStyles}
+					>
+						<Stack spacing={3}>
+							<Box>
+								<Typography
+									variant="h6"
+									sx={{
+										color: "#111111",
+										fontWeight: 700,
+									}}
+								>
+									Personal Information
 								</Typography>
-							</Grid> */}
 
-							{/* About */}
-							<Grid item xs={12}>
-								<Typography variant="subtitle2" mb={1}>
-									About
+								<Typography variant="body2" sx={{ mt: 0.5, color: "#737373" }}>
+									Update your name, username, and email.
+								</Typography>
+							</Box>
+
+							<Grid container spacing={2.5}>
+								<Grid item xs={12}>
+									<TextField
+										fullWidth
+										required
+										label="Name"
+										name="name"
+										value={user.name}
+										onChange={handleChange}
+										inputProps={{ maxLength: 25 }}
+										sx={fieldStyles}
+									/>
+								</Grid>
+
+								<Grid item xs={12}>
+									<TextField
+										fullWidth
+										required
+										label="Username"
+										name="username"
+										value={user.username}
+										onChange={handleChange}
+										inputProps={{ maxLength: 25 }}
+										sx={fieldStyles}
+									/>
+								</Grid>
+
+								<Grid item xs={12}>
+									<TextField
+										fullWidth
+										required
+										type="email"
+										label="Email"
+										name="email"
+										value={user.email}
+										onChange={handleChange}
+										inputProps={{ maxLength: 40 }}
+										sx={fieldStyles}
+									/>
+								</Grid>
+							</Grid>
+
+							<Box
+								sx={{
+									borderTop: "1px solid #E5E5E5",
+									pt: 3,
+								}}
+							>
+								<Typography
+									variant="h6"
+									sx={{
+										color: "#111111",
+										fontWeight: 700,
+									}}
+								>
+									About Me
 								</Typography>
 
-								<Box className="editor-shell">
+								<Typography
+									variant="body2"
+									sx={{
+										mt: 0.5,
+										mb: 2,
+										color: "#737373",
+									}}
+								>
+									Write and format the content visitors see on your About Me
+									page.
+								</Typography>
+
+								<Box
+									className="editor-shell"
+									sx={{
+										"& .ql-toolbar.ql-snow": {
+											borderColor: "#E5E5E5",
+											borderTopLeftRadius: 8,
+											borderTopRightRadius: 8,
+											bgcolor: "#FAFAFA",
+										},
+										"& .ql-container.ql-snow": {
+											borderColor: "#E5E5E5",
+											borderBottomLeftRadius: 8,
+											borderBottomRightRadius: 8,
+											fontSize: "1rem",
+										},
+										"& .ql-editor": {
+											minHeight: 220,
+											lineHeight: 1.8,
+											color: "#262626",
+										},
+									}}
+								>
 									<ReactQuill
 										className="quill-editor"
-										value={user.about || ""}
-										onChange={(value) =>
+										value={user.about}
+										onChange={(value) => {
 											setUser((prev) => ({
 												...prev,
 												about: value,
-											}))
-										}
+											}));
+
+											setSuccess("");
+											setError("");
+										}}
 										theme="snow"
-										modules={{ toolbar: toolbarOptions }}
+										modules={{
+											toolbar: toolbarOptions,
+										}}
 									/>
 								</Box>
-							</Grid>
+							</Box>
 
-							{/* Submit */}
-							<Grid item xs={12}>
+							<Box
+								sx={{
+									borderTop: "1px solid #E5E5E5",
+									pt: 3,
+								}}
+							>
 								<Button
+									type="submit"
 									fullWidth
 									variant="contained"
-									onClick={submitUpdate}
-									disabled={isLoading}
+									startIcon={!isSaving ? <SaveOutlinedIcon /> : null}
+									disabled={isSaving}
 									sx={{
-										py: 1.2,
+										py: 1.4,
 										borderRadius: 2,
+										bgcolor: "#111111",
+										color: "#FFFFFF",
 										textTransform: "none",
-										fontWeight: 500,
+										fontWeight: 600,
+										fontSize: "1rem",
+										boxShadow: "none",
+										"&:hover": {
+											bgcolor: "#333333",
+											boxShadow: "none",
+										},
+										"&.Mui-disabled": {
+											bgcolor: "#737373",
+											color: "#FFFFFF",
+										},
 									}}
 								>
-									{isLoading ? <CircularIndeterminate /> : "Update Profile"}
+									{isSaving ? <CircularIndeterminate /> : "Save Changes"}
 								</Button>
-							</Grid>
-						</Grid>
-					</CardContent>
-				</Card>
-			</Box>
-		</Grid>
+
+								<Typography
+									variant="caption"
+									sx={{
+										display: "block",
+										mt: 1.5,
+										textAlign: "center",
+										color: "#737373",
+									}}
+								>
+									Your changes will be saved once submitted
+								</Typography>
+							</Box>
+						</Stack>
+					</Paper>
+
+					<Typography
+						variant="caption"
+						sx={{
+							textAlign: "center",
+							color: "#737373",
+							letterSpacing: "0.5px",
+						}}
+					></Typography>
+				</Stack>
+			</Container>
+		</Box>
 	);
 };
 

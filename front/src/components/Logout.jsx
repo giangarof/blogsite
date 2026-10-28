@@ -1,35 +1,51 @@
-import React from 'react';
-import {useNavigate, useParams} from 'react-router-dom'
-import axios from 'axios';
-import { 
-    AppBar, 
-    Toolbar, 
-    // IconButton, 
-    Typography, Box, Tooltip } from "@mui/material";
-import LogoutIcon from '@mui/icons-material/Logout';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
+import { IconButton, Tooltip } from "@mui/material";
 
-export default function Logout() {
-    const navigate = useNavigate()
-    const sx = {
-      textDecoration:"none", color:'inherit'
-      }
+import LogoutIcon from "@mui/icons-material/Logout";
 
-      const logout = async() => {
-        const logoutUser = await axios.post('/api/user/logout')
-        localStorage.removeItem('profile')
-        console.log(logoutUser)
-        navigate('/signin')
-        location.reload()
-      }
-  return (
-    <>
-        <Typography sx={sx} component="a" onClick={logout}>
-          <Tooltip title='Logout'>
-            <LogoutIcon sx={{cursor:'pointer'}}/>
-          </Tooltip>
-        </Typography>
-    </>
+export default function Logout({ onLogout }) {
+	const navigate = useNavigate();
+	const [loading, setLoading] = useState(false);
 
-  )
+	const logout = async () => {
+		if (loading) return;
+
+		setLoading(true);
+
+		try {
+			await axios.post("/api/user/logout");
+
+			localStorage.removeItem("profile");
+
+			// Update the Navbar's authentication state.
+			onLogout?.();
+
+			navigate("/signin", { replace: true });
+		} catch (error) {
+			console.error(
+				"Logout failed:",
+				error.response?.data?.message || error.message,
+			);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	return (
+		<Tooltip title="Logout">
+			<span>
+				<IconButton
+					color="inherit"
+					aria-label="Logout"
+					onClick={logout}
+					disabled={loading}
+				>
+					<LogoutIcon />
+				</IconButton>
+			</span>
+		</Tooltip>
+	);
 }

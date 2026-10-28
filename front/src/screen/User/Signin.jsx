@@ -1,10 +1,8 @@
-//React
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 
-// MUI
 import {
-	FormControl,
+	Alert,
 	Box,
 	TextField,
 	Stack,
@@ -15,15 +13,35 @@ import {
 	IconButton,
 	Link,
 } from "@mui/material";
-import { Container } from "@mui/system";
+
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
-//Others
 import axios from "axios";
+
+const styles = {
+	container: {
+		minHeight: "85vh",
+		display: "flex",
+		justifyContent: "center",
+		alignItems: "center",
+		px: 2,
+	},
+	paper: {
+		width: "100%",
+		maxWidth: 420,
+		p: 4,
+		borderRadius: 3,
+	},
+	submitButton: {
+		py: 1.2,
+		borderRadius: 2,
+	},
+};
 
 export default function Signin() {
 	const navigate = useNavigate();
+
 	const [user, setUser] = useState({
 		email: "",
 		password: "",
@@ -31,121 +49,121 @@ export default function Signin() {
 
 	const [errorMsg, setErrorMsg] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
+	const [loading, setLoading] = useState(false);
 
-	const login = async (e) => {
-		e.preventDefault();
+	const handleChange = (event) => {
+		const { name, value } = event.target;
+
+		setUser((prevUser) => ({
+			...prevUser,
+			[name]: value,
+		}));
+	};
+
+	const login = async (event) => {
+		event.preventDefault();
+
+		setErrorMsg("");
+		setLoading(true);
+
 		try {
 			const response = await axios.post("/api/user/signin", user);
-			console.log(response);
-			const message = response.data.message;
-			const profile = {
-				id: response.data._id,
-				name: response.data.userProfile.name,
-				isAdmin: response.data.userProfile.isAdmin,
-			};
-			// localStorage.setItem("profile", JSON.stringify(profile));
-			sessionStorage.setItem("notification", message);
-			navigate(`/`);
-			location.reload();
+
+			sessionStorage.setItem(
+				"notification",
+				response.data.message || "Signed in successfully.",
+			);
+
+			navigate("/");
 		} catch (error) {
-			console.log(error.message);
-			setErrorMsg(error.response.data.message);
+			console.error("Sign-in failed:", error);
+
+			setErrorMsg(
+				error.response?.data?.message ||
+					"Unable to sign in. Please check your credentials and try again.",
+			);
+		} finally {
+			setLoading(false);
 		}
 	};
 
-	const handleChange = (e) => {
-		setUser({ ...user, [e.target.name]: e.target.value });
-	};
-	useEffect(() => {}, []);
-
 	return (
-		<Box
-			sx={{
-				minHeight: "80vh",
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				px: 2,
-			}}
-		>
-			<Paper
-				elevation={6}
-				sx={{
-					width: "100%",
-					maxWidth: 420,
-					p: 4,
-					borderRadius: 3,
-				}}
-			>
-				<form onSubmit={login}>
-					<Stack spacing={3} marginBottom={3}>
-						{/* Header */}
+		<Box component="main" sx={styles.container}>
+			<Paper elevation={6} sx={styles.paper}>
+				<Box component="form" onSubmit={login}>
+					<Stack spacing={3} sx={{ mb: 3 }}>
 						<Box sx={{ textAlign: "center" }}>
 							<Typography variant="h5" fontWeight={600}>
 								Welcome Back
 							</Typography>
+
 							<Typography variant="body2" color="text.secondary">
 								Sign in to continue
 							</Typography>
 						</Box>
 
-						{/* Email */}
 						<TextField
 							fullWidth
+							required
 							label="Email"
 							type="email"
-							variant="outlined"
-							value={user.email}
 							name="email"
+							autoComplete="email"
+							value={user.email}
 							onChange={handleChange}
 						/>
 
-						{/* Password */}
 						<TextField
 							fullWidth
+							required
 							label="Password"
-							variant="outlined"
+							name="password"
+							autoComplete="current-password"
 							type={showPassword ? "text" : "password"}
 							value={user.password}
-							name="password"
 							onChange={handleChange}
-							InputProps={{
-								endAdornment: (
-									<InputAdornment position="end">
-										<IconButton
-											onClick={() => setShowPassword(!showPassword)}
-											edge="end"
-										>
-											{showPassword ? <VisibilityOff /> : <Visibility />}
-										</IconButton>
-									</InputAdornment>
-								),
+							slotProps={{
+								input: {
+									endAdornment: (
+										<InputAdornment position="end">
+											<IconButton
+												type="button"
+												aria-label={
+													showPassword ? "Hide password" : "Show password"
+												}
+												onClick={() => setShowPassword((visible) => !visible)}
+												edge="end"
+											>
+												{showPassword ? <VisibilityOff /> : <Visibility />}
+											</IconButton>
+										</InputAdornment>
+									),
+								},
 							}}
 						/>
 
-						{/* Error */}
 						{errorMsg && (
-							<Typography
-								variant="body2"
-								sx={{ color: "error.main", textAlign: "center" }}
-							>
+							<Alert severity="error" role="alert">
 								{errorMsg}
-							</Typography>
+							</Alert>
 						)}
 
-						{/* Button */}
 						<Button
 							variant="contained"
 							size="large"
 							fullWidth
 							type="submit"
-							sx={{ py: 1.2, borderRadius: 2 }}
+							disabled={loading}
+							sx={styles.submitButton}
 						>
-							Sign In
+							{loading ? "Signing in..." : "Sign In"}
 						</Button>
 					</Stack>
-					<Link href="/recover">Forgot password?</Link>
-				</form>
+
+					<Link component={RouterLink} to="/recover">
+						Forgot password?
+					</Link>
+				</Box>
 			</Paper>
 		</Box>
 	);

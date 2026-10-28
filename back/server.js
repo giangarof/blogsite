@@ -55,5 +55,4 @@ if (process.env.NODE_ENV === "production") {
 app.use(errorHandler);
 
 const port = process.env.PORT || 8000;
-console.log(process.env.EMAIL_PASS);
 app.listen(port, () => console.log(`running on port ${port}`));

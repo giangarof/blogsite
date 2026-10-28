@@ -1,161 +1,216 @@
 /* =========================
-   OUTER BACKGROUND (Docs workspace)
+   CONTENT PREVIEW
 ========================= */
 
 .content-preview {
-  font-family: Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #333;
-}
-
-.docs-wrapper {
-  background: #f1f3f4;
-  padding: 40px 0;
-  display: flex;
-  justify-content: center;
+	font-family: Arial, sans-serif;
+	font-size: 16px;
+	line-height: 1.7;
+	color: #262626;
 }
 
 /* =========================
-   "PAGE" CONTAINER (THIS IS KEY)
+   DOCUMENT WORKSPACE
+========================= */
+
+.docs-wrapper {
+	background: #f7f7f5;
+	padding: 40px 0;
+	display: flex;
+	justify-content: center;
+}
+
+/* =========================
+   DOCUMENT PAGE
 ========================= */
 
 .docs-page {
-  background: white;
-  width: 100%;
-  max-width: 850px;
-
-  border: 1px solid #e0e0e0;
-  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
-
-  border-radius: 4px;
-  overflow: hidden;
+	background: #ffffff;
+	width: 100%;
+	max-width: 850px;
+	border: 1px solid #e5e5e5;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+	border-radius: 8px;
+	overflow: hidden;
 }
 
 /* =========================
-   TOOLBAR (Docs-like clean bar)
+   TOOLBAR
 ========================= */
 
-.ql-toolbar {
-  border: none !important;
-  border-bottom: 1px solid #e0e0e0 !important;
-  background: #fafafa;
+.quill-editor .ql-toolbar.ql-snow {
+	border: none;
+	border-bottom: 1px solid #e5e5e5;
+	background: #fafafa;
+	padding: 12px;
+}
+
+.quill-editor .ql-toolbar .ql-stroke {
+	stroke: #404040;
+}
+
+.quill-editor .ql-toolbar .ql-fill {
+	fill: #404040;
+}
+
+.quill-editor .ql-toolbar button:hover .ql-stroke,
+.quill-editor .ql-toolbar button.ql-active .ql-stroke {
+	stroke: #111111;
+}
+
+.quill-editor .ql-toolbar button:hover .ql-fill,
+.quill-editor .ql-toolbar button.ql-active .ql-fill {
+	fill: #111111;
+}
+
+.quill-editor .ql-toolbar .ql-picker {
+	color: #404040;
+}
+
+.quill-editor .ql-toolbar .ql-picker-label:hover,
+.quill-editor .ql-toolbar .ql-picker-item:hover {
+	color: #111111;
 }
 
 /* =========================
-   EDITOR CORE (Google Docs typography)
+   EDITOR CORE
 ========================= */
 
-.docs-editor .ql-container {
-  border: none !important;
+.quill-editor .ql-container.ql-snow {
+	border: none;
+	font-family: Arial, sans-serif;
+	font-size: 16px;
 }
 
-.docs-editor .ql-editor {
-  padding: 60px 70px !important; /* page margins */
-  font-family: Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #202124;
-
-  min-height: 600px;
+.quill-editor .ql-editor {
+	box-sizing: border-box;
+	padding: 40px 48px;
+	min-height: 350px;
+	font-family: Arial, sans-serif;
+	font-size: 16px;
+	line-height: 1.7;
+	color: #262626;
 }
 
 /* =========================
-   PARAGRAPH RHYTHM (VERY IMPORTANT)
+   PARAGRAPHS
 ========================= */
 
-.docs-editor .ql-editor p {
-  margin: 0 0 12px;
+.quill-editor .ql-editor p {
+	margin: 0 0 12px;
 }
 
 /* =========================
-   HEADINGS (Docs spacing feel)
+   HEADINGS
 ========================= */
 
-.docs-editor .ql-editor h1 {
-  font-size: 26px;
-  margin: 20px 0 10px;
-  font-weight: 600;
+.quill-editor .ql-editor h1 {
+	font-size: 26px;
+	line-height: 1.35;
+	margin: 20px 0 12px;
+	font-weight: 700;
+	color: #111111;
 }
 
-.docs-editor .ql-editor h2 {
-  font-size: 20px;
-  margin: 18px 0 10px;
-  font-weight: 600;
+.quill-editor .ql-editor h2 {
+	font-size: 21px;
+	line-height: 1.4;
+	margin: 18px 0 10px;
+	font-weight: 700;
+	color: #111111;
 }
 
 /* =========================
-   LISTS (FIX YOUR ORIGINAL ISSUE)
+   LISTS
 ========================= */
 
-.docs-editor .ql-editor ul,
-.docs-editor .ql-editor ol {
-  padding-left: 1.8rem;
-  margin: 8px 0 12px;
+.quill-editor .ql-editor ul,
+.quill-editor .ql-editor ol,
+.content-preview ul,
+.content-preview ol {
+	padding-left: 1.8rem;
+	margin: 8px 0 12px;
 }
 
-.docs-editor .ql-editor li {
-  margin-bottom: 6px;
-  line-height: 1.5;
+.quill-editor .ql-editor li,
+.content-preview li {
+	margin-bottom: 6px;
+	line-height: 1.6;
 }
 
-/* nested lists */
-.docs-editor .ql-editor ul ul,
-.docs-editor .ql-editor ol ol {
-  padding-left: 1.4rem;
+/* Nested lists */
+
+.quill-editor .ql-editor ul ul,
+.quill-editor .ql-editor ol ol,
+.content-preview ul ul,
+.content-preview ol ol {
+	padding-left: 1.4rem;
 }
 
 /* =========================
-   BLOCKQUOTE (Docs style)
+   BLOCKQUOTES
 ========================= */
 
-.docs-editor .ql-editor blockquote {
-  border-left: 4px solid #d0d0d0;
-  margin: 12px 0;
-  padding: 10px 15px;
-  color: #555;
-  background: #f8f9fa;
+.quill-editor .ql-editor blockquote {
+	border-left: 3px solid #111111;
+	margin: 16px 0;
+	padding: 10px 16px;
+	color: #525252;
+	background: #f7f7f5;
 }
 
 /* =========================
    CODE BLOCKS
 ========================= */
 
-.docs-editor .ql-editor pre.ql-syntax {
-  background: #1e1e1e;
-  color: #eee;
-  padding: 12px;
-  border-radius: 6px;
-  overflow-x: auto;
+.quill-editor .ql-editor pre.ql-syntax {
+	background: #1f1f1f;
+	color: #f5f5f5;
+	padding: 14px;
+	border-radius: 6px;
+	overflow-x: auto;
 }
 
 /* =========================
    LINKS
 ========================= */
 
-.docs-editor .ql-editor a {
-  color: #1a73e8;
-  text-decoration: none;
+.quill-editor .ql-editor a,
+.content-preview a {
+	color: #111111;
+	text-decoration: underline;
+	text-decoration-color: #a3a3a3;
+	text-underline-offset: 3px;
 }
 
-.docs-editor .ql-editor a:hover {
-  text-decoration: underline;
+.quill-editor .ql-editor a:hover,
+.content-preview a:hover {
+	text-decoration-color: #111111;
 }
 
-/* IMPORTANT: LIST INDENTATION */
-.content-preview ul,
-.content-preview ol {
-  padding-left: 1.8rem;
-  margin: 8px 0 12px;
+/* =========================
+   IMAGES AND VIDEOS
+========================= */
+
+.quill-editor .ql-editor img,
+.content-preview img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 4px;
 }
 
-.content-preview li {
-  margin-bottom: 6px;
-  line-height: 1.5;
-}
+/* =========================
+   RESPONSIVE EDITOR
+========================= */
 
-/* nested lists */
-.content-preview ul ul,
-.content-preview ol ol {
-  padding-left: 1.4rem;
+@media (max-width: 600px) {
+	.quill-editor .ql-editor {
+		padding: 24px 20px;
+		min-height: 280px;
+		font-size: 15px;
+	}
+
+	.quill-editor .ql-toolbar.ql-snow {
+		padding: 8px;
+	}
 }

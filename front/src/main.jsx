@@ -33,7 +33,7 @@ import UpdateForm from "./screen/Posts/UpdateForm.jsx";
 import AdminPanel from "./screen/Posts/AdminPanel.jsx";
 
 //notes
-import Now from "./screen/Notes/Now.jsx";
+import Now from "./screen/Notes/Notes.jsx";
 import NewNote from "./screen/Notes/newNote.jsx";
 import AdminPanelNotes from "./screen/Notes/AdminPanelNotes.jsx";
 import NoteById from "./screen/Notes/NoteById.jsx";

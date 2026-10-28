@@ -1,43 +1,82 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import axios from "axios";
+
 import {
 	AppBar,
 	Toolbar,
-	Typography,
-	Box,
-	Tooltip,
-	IconButton,
-	Icon,
-	Avatar,
-	Stack,
 	Container,
-	Link as A,
+	Box,
+	Stack,
+	Typography,
+	IconButton,
 	Menu,
 	MenuItem,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 
-import { useEffect, useState } from "react";
+import MenuIcon from "@mui/icons-material/Menu";
 import Logout from "./Logout.jsx";
-import { Link } from "react-router-dom";
-import Message from "./Message.jsx";
-import axios from "axios";
+
+const publicLinks = [
+	{ label: "Home", to: "/" },
+	{ label: "Projects", to: "/projects" },
+	{ label: "My Blog", to: "/myblog" },
+	{ label: "About Me", to: "/about" },
+];
+
+const styles = {
+	appBar: {
+		backgroundColor: "#000",
+		color: "#fff",
+	},
+	toolbar: {
+		justifyContent: "space-between",
+		minHeight: 72,
+	},
+	brand: {
+		color: "inherit",
+		textDecoration: "none",
+		fontWeight: 700,
+	},
+	desktopLinks: {
+		display: { xs: "none", md: "flex" },
+		alignItems: "center",
+		gap: 3,
+	},
+	mobileMenuButton: {
+		display: { xs: "flex", md: "none" },
+	},
+	link: {
+		color: "inherit",
+		textDecoration: "none",
+		"&:hover": {
+			color: "#bdbdbd",
+		},
+	},
+};
 
 export default function Navbar() {
-	const [isAuthenticated, setIsAuthenticated] = useState(false);
 	const [profile, setProfile] = useState(null);
-
-	const fetching = async () => {
-		try {
-			const res = await axios.get(`/api/user/profile`);
-
-			const dataUser = res.data.user;
-			setProfile(dataUser);
-			setIsAuthenticated(true);
-		} catch (error) {
-			console.log(error?.response?.data?.message);
-		}
-	};
-
 	const [anchorElNav, setAnchorElNav] = useState(null);
+
+	const isAuthenticated = Boolean(profile);
+
+	useEffect(() => {
+		const fetchProfile = async () => {
+			try {
+				const res = await axios.get("/api/user/profile");
+				setProfile(res.data.user);
+			} catch (error) {
+				setProfile(null);
+				console.error(
+					"Could not fetch profile:",
+					error.response?.data?.message || error.message,
+				);
+			}
+		};
+
+		fetchProfile();
+	}, []);
 
 	const handleOpenNavMenu = (event) => {
 		setAnchorElNav(event.currentTarget);
@@ -47,217 +86,87 @@ export default function Navbar() {
 		setAnchorElNav(null);
 	};
 
-	const sx = {
-		cursor: "pointer",
-		color: "white",
+	const handleLogout = () => {
+		setProfile(null);
+		setAnchorElNav(null);
 	};
 
-	useEffect(() => {
-		fetching();
-	}, []);
+	const renderLink = ({ label, to }) => (
+		<Typography key={to} component={Link} to={to} sx={styles.link}>
+			{label}
+		</Typography>
+	);
 
 	return (
-		<>
-			{isAuthenticated ? (
-				<Box sx={{ backgroundColor: "#000", color: "#fff" }}>
-					<Toolbar sx={{ backgroundColor: "#000", color: "#fff" }}>
-						<Box
-							sx={{
-								display: "flex",
-								justifyContent: "space-between",
-								width: "100%",
-							}}
+		<AppBar position="static" sx={styles.appBar}>
+			<Container maxWidth="lg">
+				<Toolbar disableGutters sx={styles.toolbar}>
+					{/* Site title */}
+					<Typography component={Link} to="/" variant="h5" sx={styles.brand}>
+						MyBlogsite
+					</Typography>
+
+					{/* Desktop navigation */}
+					<Stack direction="row" sx={styles.desktopLinks}>
+						{isAuthenticated ? (
+							<>
+								{renderLink({
+									label: profile.name || "Profile",
+									to: "/profile",
+								})}
+								<Logout onLogout={handleLogout} />
+							</>
+						) : (
+							publicLinks.map(renderLink)
+						)}
+					</Stack>
+
+					{/* Mobile navigation */}
+					<Box sx={styles.mobileMenuButton}>
+						<IconButton
+							color="inherit"
+							aria-label="Open navigation menu"
+							aria-controls="navbar-menu"
+							aria-haspopup="true"
+							onClick={handleOpenNavMenu}
 						>
-							{/* Mobile view */}
-							<Box
-								sx={{
-									display: { xs: "flex", md: "none", cursor: "pointer" },
-								}}
-							>
-								<IconButton
-									size="large"
-									aria-label="open navigation menu"
-									aria-controls="menu-appbar"
-									aria-haspopup="true"
-									color="inherit"
-									onClick={handleOpenNavMenu}
-								>
-									<MenuIcon />
-								</IconButton>
-								<Menu
-									open={Boolean(anchorElNav)}
-									onClose={handleCloseNavMenu}
-									anchorOrigin={{
-										vertical: "top",
-										horizontal: "left",
-									}}
-									keepMounted
-									transformOrigin={{
-										vertical: "top",
-										horizontal: "right",
-									}}
-									anchorEl={anchorElNav}
-									sx={{ cursor: "pointer", mt: 5 }}
-								>
-									<MenuItem>
-										<A to="/" component={Link} color="inherit" underline="none">
-											Home
-										</A>
-									</MenuItem>
-									<MenuItem>
-										<A
-											to={`/profile`}
-											component={Link}
-											color="inherit"
-											underline="none"
-										>
-											{profile.name}
-										</A>
-									</MenuItem>
-									<MenuItem sx={{ alignItems: "center" }}>
-										<Logout />
-									</MenuItem>
-								</Menu>
-							</Box>
+							<MenuIcon />
+						</IconButton>
 
-							{/* Desktop View */}
-							<Box
-								sx={{
-									display: { xs: "none", md: "flex" },
-									justifyContent: "space-between",
-									width: "100%",
-								}}
-							>
-								<Box sx={{ display: "flex", gap: "10px" }}>
-									<A to="/" component={Link} color="inherit" underline="none">
-										<h2>Home</h2>
-									</A>
-								</Box>
-								<Box
-									sx={{
-										display: "flex",
-										gap: "10px",
-										alignItems: "center",
-									}}
-								>
-									<A
-										to={`/profile`}
-										component={Link}
-										color="inherit"
-										underline="none"
-										sx={sx}
-									>
-										<h2>{profile.name}</h2>
-									</A>
-
-									<Typography sx={sx}>
-										<Logout />
-									</Typography>
-								</Box>
-							</Box>
-						</Box>
-					</Toolbar>
-				</Box>
-			) : (
-				// <div>
-				<Box sx={{ backgroundColor: "#000", color: "#fff" }}>
-					<Toolbar sx={{ backgroundColor: "#000", color: "#fff" }}>
-						<Box
-							sx={{
-								display: "flex",
-								justifyContent: "space-between",
-								width: "100%",
-								textAlign: "center",
-							}}
+						<Menu
+							id="navbar-menu"
+							anchorEl={anchorElNav}
+							open={Boolean(anchorElNav)}
+							onClose={handleCloseNavMenu}
 						>
-							{/* Mobile view */}
-							<Box
-								sx={{
-									display: { xs: "flex", md: "none", cursor: "pointer" },
-								}}
-							>
-								<IconButton
-									size="large"
-									aria-label="open navigation menu"
-									aria-controls="menu-appbar"
-									aria-haspopup="true"
-									color="inherit"
-									onClick={handleOpenNavMenu}
+							{(isAuthenticated
+								? [
+										{
+											label: profile.name || "Profile",
+											to: "/profile",
+										},
+									]
+								: publicLinks
+							).map(({ label, to }) => (
+								<MenuItem
+									key={to}
+									component={Link}
+									to={to}
+									onClick={handleCloseNavMenu}
 								>
-									<MenuIcon />
-								</IconButton>
-								<Menu
-									open={Boolean(anchorElNav)}
-									onClose={handleCloseNavMenu}
-									anchorOrigin={{
-										vertical: "top",
-										horizontal: "left",
-									}}
-									keepMounted
-									transformOrigin={{
-										vertical: "top",
-										horizontal: "right",
-									}}
-									anchorEl={anchorElNav}
-									sx={{ cursor: "pointer", mt: 5 }}
-								>
-									<MenuItem>
-										<A to="/" component={Link} color="inherit" underline="none">
-											Home
-										</A>
-									</MenuItem>
-									<MenuItem>
-										<A
-											to="/projects"
-											component={Link}
-											color="inherit"
-											underline="none"
-										>
-											Projects
-										</A>
-									</MenuItem>
-									<MenuItem>
-										<A
-											to="/myblog"
-											component={Link}
-											color="inherit"
-											underline="none"
-										>
-											My Blog
-										</A>
-									</MenuItem>
-									<MenuItem>
-										<A
-											to="/about"
-											component={Link}
-											color="inherit"
-											underline="none"
-										>
-											About Me
-										</A>
-									</MenuItem>
-								</Menu>
-							</Box>
+									{label}
+								</MenuItem>
+							))}
 
-							{/* Desktop View */}
-							<Box
-								sx={{
-									display: { xs: "none", md: "flex" },
-									justifyContent: "space-between",
-									width: "100%",
-								}}
-							>
-								<Box sx={{ display: "flex", gap: "10px" }}>
-									<A to="/" component={Link} color="inherit" underline="none">
-										<h3>Home</h3>
-									</A>
-								</Box>
-							</Box>
-						</Box>
-					</Toolbar>
-				</Box>
-				// </div>
-			)}
-		</>
+							{isAuthenticated && (
+								<MenuItem onClick={() => setAnchorElNav(null)}>
+									<Logout onLogout={handleLogout} />
+								</MenuItem>
+							)}
+						</Menu>
+					</Box>
+				</Toolbar>
+			</Container>
+		</AppBar>
 	);
 }

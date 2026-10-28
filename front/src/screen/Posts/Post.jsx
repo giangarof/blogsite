@@ -1,21 +1,27 @@
-// React
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 // MUI
 import {
 	Box,
-	Card,
 	Button,
-	CardContent,
-	CardMedia,
-	Typography,
 	Container,
-	Link as MuiLink,
-	Chip,
+	Typography,
+	Paper,
 	Stack,
+	Chip,
+	Divider,
+	Alert,
+	IconButton,
+	Tooltip,
 } from "@mui/material";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+
+// Icons
+import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
+import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
+import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 
 // Dependencies
 import axios from "axios";
@@ -24,195 +30,445 @@ import axios from "axios";
 import CopyLink from "../../components/CopyLink";
 import CircularIndeterminate from "../../components/Spinner";
 import Meta from "../../components/Meta";
-import Message from "../../components/Message";
-
-// Description: FETCH one single post by id
 
 export default function PostDetail() {
 	const [post, setPost] = useState(null);
-	const [notFound, setNotFound] = useState(false);
-	const [isLoading, setIsLoading] = useState(false);
-	const [isAdmin, setIsAdmin] = useState(false) || "";
+	const [isLoading, setIsLoading] = useState(true);
+	const [isAdmin, setIsAdmin] = useState(false);
+	const [errorMsg, setErrorMsg] = useState("");
 
 	const { id } = useParams();
 	const navigate = useNavigate();
 
-	const fetchPost = async () => {
-		setIsLoading(true);
-		try {
-			const { data } = await axios.get(`/api/post/${id}`);
-			// console.log(data);
-			setPost(data.post);
-		} catch (err) {
-			setNotFound(err.response.data.message);
-			console.log("Failed to fetch post:", err.response.data.message);
-		} finally {
-			setIsLoading(false);
-		}
-	};
-
-	const handleUpdatePost = () => navigate(`/post/update/${id}`);
-	const handleGoBack = () => window.history.back();
-
 	useEffect(() => {
-		const profile = JSON.parse(localStorage.getItem("profile"));
-		const isAdmin = profile?.isAdmin;
-		if (profile?.isAdmin) {
-			setIsAdmin(true);
+		const fetchPost = async () => {
+			setIsLoading(true);
+			setErrorMsg("");
+			setPost(null);
+
+			try {
+				const { data } = await axios.get(`/api/post/${id}`);
+				setPost(data.post);
+			} catch (err) {
+				console.error("Failed to fetch post:", err);
+
+				setErrorMsg(
+					err.response?.data?.message ||
+						"Unable to load this project. It may have been removed or is no longer available.",
+				);
+			} finally {
+				setIsLoading(false);
+			}
+		};
+
+		try {
+			const profile = JSON.parse(localStorage.getItem("profile") || "null");
+			setIsAdmin(profile?.isAdmin === true);
+		} catch {
+			setIsAdmin(false);
 		}
+
 		fetchPost();
 	}, [id]);
 
-	if (isLoading) {
-		return (
-			<Container sx={{ mt: 3, textAlign: "center" }}>
-				<CircularIndeterminate size={90} />
-				<Typography mt={2}>Loading... Please wait</Typography>
-			</Container>
-		);
-	}
+	const handleGoBack = () => {
+		navigate(-1);
+	};
 
-	if (!post) {
-		return (
-			<Container
-				maxWidth="md"
-				sx={{
-					minHeight: "100vh",
-					display: "flex",
-					flexDirection: "column",
-				}}
-			>
-				<Box
-					sx={{
-						flex: 1, // 👈 pushes footer down
-						display: "flex",
-						justifyContent: "center",
-						alignItems: "center",
-					}}
-				>
-					<Box
-						sx={{
-							textAlign: "center",
-							p: 4,
-							borderRadius: 3,
-							maxWidth: 400,
-							boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-						}}
-					>
-						<ErrorOutlineIcon
-							sx={{ fontSize: 50, mb: 1, color: "text.secondary" }}
-						/>
+	const handleUpdatePost = () => {
+		navigate(`/post/update/${id}`);
+	};
 
-						<Typography variant="h6" fontWeight={600} gutterBottom>
-							Post not found
-						</Typography>
-
-						<Typography variant="body2" color="text.secondary">
-							{notFound || "The content you're looking for doesn't exist."}
-						</Typography>
-					</Box>
-				</Box>
-			</Container>
-		);
-	}
+	const technologies = post?.tech
+		? post.tech
+				.split(",")
+				.map((item) => item.trim())
+				.filter(Boolean)
+		: [];
 
 	return (
-		<Container sx={{ mt: 3 }}>
-			<Button variant="outlined" onClick={handleGoBack} sx={{ mb: 2 }}>
-				Go Back
-			</Button>
-
-			<Meta title={post.title} description={post.description} />
+		<>
+			<Meta
+				title={post?.title || "Project"}
+				description={post?.description || ""}
+			/>
 
 			<Box
 				sx={{
-					display: "flex",
-					justifyContent: "center",
-					width: "100%",
+					minHeight: "100vh",
+					bgcolor: "#F7F7F5",
+					py: { xs: 3, md: 5 },
 				}}
 			>
-				<Card
-					sx={{
-						width: { xs: "95%", sm: "80%", md: "70%" },
-						mt: 2,
-						mb: 2,
-						boxShadow: 3,
-					}}
-				>
-					{/* Full image visible on all devices */}
-					{post.image?.[0]?.url && (
-						<CardMedia
-							component="img"
-							image={post.image[0].url}
-							alt={post.title}
-							sx={{
-								width: "100%",
-								height: "auto", // keeps natural aspect ratio
-								maxHeight: "80vh", // optional: prevent extremely tall images
-								objectFit: "contain", // ensures entire image is visible
-							}}
-						/>
-					)}
-
-					<CardContent
+				<Container maxWidth="md">
+					{/* Back navigation */}
+					<Button
+						onClick={handleGoBack}
+						startIcon={<ArrowBackOutlinedIcon />}
 						sx={{
-							display: "flex",
-							flexDirection: "column",
-							gap: 2,
-							backgroundColor: "rgba(0,0,0,0.08)",
+							mb: 3,
+							color: "#111111",
+							textTransform: "none",
+							fontWeight: 600,
+							"&:hover": {
+								bgcolor: "#EAEAE7",
+							},
 						}}
 					>
-						<Typography variant="h5">{post.title}</Typography>
-						<Typography variant="body1">{post.description}</Typography>
+						Go Back
+					</Button>
 
-						<Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-							{post.repo && (
-								<MuiLink
-									href={post.repo}
-									target="_blank"
-									rel="noopener"
-									underline="hover"
-								>
-									Github Code
-								</MuiLink>
-							)}
-							{post.link && (
-								<MuiLink
-									href={post.link}
-									target="_blank"
-									rel="noopener"
-									underline="hover"
-								>
-									Full Project
-								</MuiLink>
-							)}
+					{/* Loading */}
+					{isLoading ? (
+						<Box
+							sx={{
+								minHeight: "40vh",
+								display: "flex",
+								flexDirection: "column",
+								alignItems: "center",
+								justifyContent: "center",
+								gap: 2,
+							}}
+						>
+							<CircularIndeterminate />
+							<Typography sx={{ color: "#737373" }}>
+								Loading project...
+							</Typography>
 						</Box>
+					) : errorMsg || !post ? (
+						/* Error / not found */
+						<Paper
+							elevation={0}
+							sx={{
+								p: { xs: 3, md: 5 },
+								textAlign: "center",
+								bgcolor: "#FFFFFF",
+								border: "1px solid #E5E5E5",
+								borderRadius: 3,
+							}}
+						>
+							<Box
+								sx={{
+									width: 56,
+									height: 56,
+									display: "grid",
+									placeItems: "center",
+									mx: "auto",
+									mb: 2,
+									bgcolor: "#111111",
+									color: "#FFFFFF",
+									borderRadius: 2.5,
+								}}
+							>
+								<FolderOutlinedIcon />
+							</Box>
 
-						{/* Technologies as Pills */}
-						{post.tech && (
-							<Stack direction="row" spacing={1} flexWrap="wrap">
-								{post.tech.split(",").map((techItem, index) => (
-									<Chip
-										key={index}
-										label={techItem.trim()}
-										color="primary"
-										size="small"
+							<Typography
+								variant="h5"
+								sx={{ fontWeight: 700, color: "#111111", mb: 1 }}
+							>
+								Project not found
+							</Typography>
+
+							<Typography sx={{ color: "#737373", mb: 3 }}>
+								{errorMsg || "The project you're looking for doesn't exist."}
+							</Typography>
+
+							<Button
+								variant="contained"
+								onClick={handleGoBack}
+								sx={{
+									bgcolor: "#111111",
+									color: "#FFFFFF",
+									textTransform: "none",
+									"&:hover": { bgcolor: "#333333" },
+								}}
+							>
+								Go Back
+							</Button>
+						</Paper>
+					) : (
+						/* Project content */
+						<Paper
+							elevation={0}
+							sx={{
+								bgcolor: "#FFFFFF",
+								border: "1px solid #E5E5E5",
+								borderRadius: 3,
+								overflow: "hidden",
+							}}
+						>
+							{/* Project image */}
+							{post.image?.[0]?.url && (
+								<Box
+									sx={{
+										bgcolor: "#F0F0ED",
+										borderBottom: "1px solid #E5E5E5",
+										p: { xs: 1, sm: 2 },
+									}}
+								>
+									<Box
+										component="img"
+										src={post.image[0].url}
+										alt={post.title}
+										sx={{
+											display: "block",
+											width: "100%",
+											maxHeight: "70vh",
+											objectFit: "contain",
+											borderRadius: 2,
+										}}
 									/>
-								))}
-							</Stack>
-						)}
-
-						<Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mt: 1 }}>
-							{isAdmin && (
-								<Button variant="contained" onClick={handleUpdatePost}>
-									Options
-								</Button>
+								</Box>
 							)}
-							<CopyLink />
-						</Box>
-					</CardContent>
-				</Card>
+
+							{/* Project heading */}
+							<Box sx={{ p: { xs: 3, md: 5 }, pb: 3 }}>
+								<Stack
+									direction="row"
+									alignItems="center"
+									spacing={1.5}
+									sx={{ mb: 2.5 }}
+								>
+									<Box
+										sx={{
+											width: 46,
+											height: 46,
+											display: "grid",
+											placeItems: "center",
+											bgcolor: "#111111",
+											color: "#FFFFFF",
+											borderRadius: 2.5,
+											flexShrink: 0,
+										}}
+									>
+										<CodeOutlinedIcon />
+									</Box>
+
+									<Typography
+										variant="overline"
+										sx={{
+											color: "#737373",
+											letterSpacing: "2px",
+											fontWeight: 600,
+										}}
+									>
+										PROJECT SHOWCASE
+									</Typography>
+								</Stack>
+
+								<Typography
+									variant="h3"
+									sx={{
+										fontSize: { xs: "2rem", md: "2.75rem" },
+										fontWeight: 750,
+										letterSpacing: "-1.2px",
+										lineHeight: 1.2,
+										color: "#111111",
+										overflowWrap: "anywhere",
+									}}
+								>
+									{post.title}
+								</Typography>
+
+								<Box
+									sx={{
+										width: 56,
+										height: 3,
+										bgcolor: "#111111",
+										mt: 3,
+									}}
+								/>
+							</Box>
+
+							<Divider sx={{ borderColor: "#E5E5E5" }} />
+
+							{/* Project description and technologies */}
+							<Box
+								sx={{
+									p: { xs: 3, md: 5 },
+									display: "flex",
+									flexDirection: "column",
+									gap: 3,
+								}}
+							>
+								<Box>
+									<Typography
+										variant="h6"
+										sx={{
+											color: "#111111",
+											fontWeight: 700,
+											mb: 1.5,
+										}}
+									>
+										About this project
+									</Typography>
+
+									<Typography
+										sx={{
+											color: "#525252",
+											lineHeight: 1.9,
+											whiteSpace: "pre-wrap",
+											overflowWrap: "anywhere",
+										}}
+									>
+										{post.description}
+									</Typography>
+								</Box>
+
+								{technologies.length > 0 && (
+									<Box>
+										<Typography
+											variant="h6"
+											sx={{
+												color: "#111111",
+												fontWeight: 700,
+												mb: 1.5,
+											}}
+										>
+											Technologies
+										</Typography>
+
+										<Stack
+											direction="row"
+											spacing={1}
+											useFlexGap
+											flexWrap="wrap"
+										>
+											{technologies.map((techItem, index) => (
+												<Chip
+													key={`${techItem}-${index}`}
+													label={techItem}
+													size="small"
+													sx={{
+														bgcolor: "#F7F7F5",
+														color: "#262626",
+														border: "1px solid #E5E5E5",
+														fontWeight: 500,
+														borderRadius: 1.5,
+													}}
+												/>
+											))}
+										</Stack>
+									</Box>
+								)}
+
+								{/* Project links */}
+								{(post.repo || post.link) && (
+									<Box>
+										<Typography
+											variant="h6"
+											sx={{
+												color: "#111111",
+												fontWeight: 700,
+												mb: 1.5,
+											}}
+										>
+											Explore the project
+										</Typography>
+
+										<Stack
+											direction={{ xs: "column", sm: "row" }}
+											spacing={1.5}
+										>
+											{post.repo && (
+												<Button
+													component="a"
+													href={post.repo}
+													target="_blank"
+													rel="noopener noreferrer"
+													variant="outlined"
+													startIcon={<CodeOutlinedIcon />}
+													sx={{
+														color: "#111111",
+														borderColor: "#D4D4D4",
+														textTransform: "none",
+														fontWeight: 600,
+														px: 2.5,
+														py: 1.1,
+														"&:hover": {
+															borderColor: "#111111",
+															bgcolor: "#F7F7F5",
+														},
+													}}
+												>
+													GitHub Repository
+												</Button>
+											)}
+
+											{post.link && (
+												<Button
+													component="a"
+													href={post.link}
+													target="_blank"
+													rel="noopener noreferrer"
+													variant="contained"
+													endIcon={<OpenInNewOutlinedIcon />}
+													sx={{
+														bgcolor: "#111111",
+														color: "#FFFFFF",
+														textTransform: "none",
+														fontWeight: 600,
+														px: 2.5,
+														py: 1.1,
+														"&:hover": {
+															bgcolor: "#333333",
+														},
+													}}
+												>
+													Live Project
+												</Button>
+											)}
+										</Stack>
+									</Box>
+								)}
+							</Box>
+
+							<Divider sx={{ borderColor: "#E5E5E5" }} />
+
+							{/* Footer actions */}
+							<Box
+								sx={{
+									p: { xs: 2, md: 3 },
+									display: "flex",
+									flexWrap: "wrap",
+									justifyContent: "space-between",
+									alignItems: "center",
+									gap: 2,
+									bgcolor: "#FCFCFB",
+								}}
+							>
+								<Typography variant="body2" sx={{ color: "#737373" }}>
+									Project details
+								</Typography>
+
+								<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+									{isAdmin && (
+										<Tooltip title="Edit project">
+											<IconButton
+												aria-label="Edit project"
+												onClick={handleUpdatePost}
+												sx={{
+													color: "#111111",
+													border: "1px solid #E5E5E5",
+													borderRadius: 2,
+													"&:hover": {
+														bgcolor: "#F0F0ED",
+													},
+												}}
+											>
+												<EditOutlinedIcon />
+											</IconButton>
+										</Tooltip>
+									)}
+
+									<CopyLink />
+								</Box>
+							</Box>
+						</Paper>
+					)}
+				</Container>
 			</Box>
-		</Container>
+		</>
 	);
 }
