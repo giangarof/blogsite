@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 
 // MUI
 import {
@@ -132,7 +133,7 @@ export default function NoteByIdUpdate() {
 
 			await axios.put(`/api/note/${postId || id}`, formData);
 
-			sessionStorage.setItem("notification", "Note updated successfully.");
+			toast.success("Note updated successfully");
 			navigate(`/note/${postId || id}`);
 		} catch (error) {
 			console.error("Failed to update note:", error);

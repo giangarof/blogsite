@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 import {
 	Alert,
@@ -148,10 +149,7 @@ const UserUpdate = () => {
 
 			const res = await axios.put("/api/user/profile", formData);
 
-			sessionStorage.setItem(
-				"notification",
-				res.data.message || "Profile updated successfully.",
-			);
+			toast.success("User updated successfully");
 
 			navigate("/profile");
 		} catch (err) {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 import { IconButton, Tooltip } from "@mui/material";
 
@@ -22,8 +23,8 @@ export default function Logout({ onLogout }) {
 
 			// Update the Navbar's authentication state.
 			onLogout?.();
-
-			navigate("/signin", { replace: true });
+			toast.success("See you soon!");
+			navigate("/", { replace: true });
 		} catch (error) {
 			console.error(
 				"Logout failed:",

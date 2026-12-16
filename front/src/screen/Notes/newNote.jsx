@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 // MUI
 import {
@@ -56,6 +57,7 @@ export default function NewNote() {
 
 			await axios.post("/api/note/new", data);
 
+			toast.success("Note added succesfully");
 			navigate("/myblog");
 		} catch (err) {
 			console.error("Failed to create note:", err);

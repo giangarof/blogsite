@@ -127,7 +127,7 @@ export default function SearchBox() {
 					onChange={(event) => setKeyword(event.target.value)}
 					placeholder="Search projects by technology..."
 					variant="standard"
-					slotProps={{
+					slotprops={{
 						input: {
 							disableUnderline: true,
 							startAdornment: (

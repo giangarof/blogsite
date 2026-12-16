@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 
 // MUI
 import {
@@ -154,6 +155,7 @@ export default function UpdateForm() {
 			);
 
 			navigate(`/post/${id}`);
+			toast.success("Project updated successfully");
 		} catch (error) {
 			console.error("Failed to update project:", error);
 

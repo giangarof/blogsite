@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 // MUI
 import {
@@ -124,12 +125,13 @@ export default function NewPost() {
 
 			const response = await axios.post("/api/post/new", formData);
 
-			sessionStorage.setItem(
-				"notification",
-				response.data.message || "Project created successfully.",
-			);
+			// sessionStorage.setItem(
+			// 	"notification",
+			// 	response.data.message || "Project created successfully.",
+			// );
 
 			navigate("/projects");
+			toast.success("Project added successfully");
 		} catch (error) {
 			console.error("Failed to create project:", error);
 

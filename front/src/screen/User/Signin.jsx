@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 import {
 	Alert,
@@ -69,10 +70,7 @@ export default function Signin() {
 		try {
 			const response = await axios.post("/api/user/signin", user);
 
-			sessionStorage.setItem(
-				"notification",
-				response.data.message || "Signed in successfully.",
-			);
+			toast.success("Welcome back!");
 
 			navigate("/");
 		} catch (error) {
