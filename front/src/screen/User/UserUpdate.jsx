@@ -147,18 +147,18 @@ const UserUpdate = () => {
 				about: user.about,
 			};
 
-			const res = await axios.put("/api/user/profile", formData);
+			await axios.put("/api/user/profile", formData);
 
 			toast.success("User updated successfully");
 
 			navigate("/profile");
 		} catch (err) {
 			console.error("Failed to update profile:", err);
-
-			setError(
-				err.response?.data?.message ||
-					"Unable to update your profile. Please try again.",
-			);
+			toast.error("Invalid to update")
+			// setError(
+			// 	err.response?.data?.message ||
+			// 		"Unable to update your profile. Please try again.",
+			// );
 		} finally {
 			setIsSaving(false);
 		}

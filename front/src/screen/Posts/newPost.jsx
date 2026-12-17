@@ -75,12 +75,13 @@ export default function NewPost() {
 		if (!file) return;
 
 		if (!file.type.startsWith("image/")) {
-			setErrorMsg("Please select a valid image file.");
+			// setErrorMsg("Please select a valid image file.");
+			toast.error("Please select a valid image file.")
 			e.target.value = "";
 			return;
 		}
 
-		setErrorMsg("");
+		// setErrorMsg("");
 		setPost((previousPost) => ({
 			...previousPost,
 			image: file,
@@ -94,21 +95,26 @@ export default function NewPost() {
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
-		setErrorMsg("");
+		// setErrorMsg("");
 
-		if (!post.title.trim()) {
-			setErrorMsg("Please enter a project title.");
-			return;
-		}
+		// if (!post.title.trim()) {
+		// 	setErrorMsg("Please enter a project title.");
+		// 	return;
+		// }
 
-		if (!post.description.trim()) {
-			setErrorMsg("Please enter a project description.");
-			return;
-		}
+		// if (!post.description.trim()) {
+		// 	setErrorMsg("Please enter a project description.");
+		// 	return;
+		// }
 
-		if (!post.image) {
-			setErrorMsg("Please select a project image.");
-			return;
+		// if (!post.image) {
+		// 	setErrorMsg("Please select a project image.");
+		// 	return;
+		// }
+
+		if(!post.title.trim() || !post.description.trim() || !post.image){
+			toast.error('Please, fill up all fields')
+			return
 		}
 
 		setIsLoading(true);
@@ -123,7 +129,7 @@ export default function NewPost() {
 			formData.append("link", post.link.trim());
 			formData.append("tech", post.tech.trim());
 
-			const response = await axios.post("/api/post/new", formData);
+			await axios.post("/api/post/new", formData);
 
 			// sessionStorage.setItem(
 			// 	"notification",
@@ -135,11 +141,12 @@ export default function NewPost() {
 		} catch (error) {
 			console.error("Failed to create project:", error);
 
-			setErrorMsg(
-				error.response?.data?.message ||
-					error.response?.data?.error ||
-					"Something went wrong while creating your project. Please try again.",
-			);
+			// setErrorMsg(
+			// 	error.response?.data?.message ||
+			// 		error.response?.data?.error ||
+			// 		"Something went wrong while creating your project. Please try again.",
+			// );
+			toast.error('Something went wrong.')
 		} finally {
 			setIsLoading(false);
 		}

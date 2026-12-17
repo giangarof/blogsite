@@ -39,10 +39,11 @@ export default function NewNote() {
 
 	const newNote = async (e) => {
 		e.preventDefault();
-		setErrorMsg("");
+		// setErrorMsg("");
 
 		if (!title.trim() || !about.trim() || !description.trim()) {
-			setErrorMsg("Please fill in all fields before submitting.");
+			// setErrorMsg("Please fill in all fields before submitting.");
+			toast.error("Please fill up all fields")
 			return;
 		}
 
@@ -62,11 +63,12 @@ export default function NewNote() {
 		} catch (err) {
 			console.error("Failed to create note:", err);
 
-			setErrorMsg(
-				err.response?.data?.error ||
-					err.response?.data?.message ||
-					"Unable to create your note. Please try again.",
-			);
+			// setErrorMsg(
+			// 	err.response?.data?.error ||
+			// 		err.response?.data?.message ||
+			// 		"Unable to create your note. Please try again.",
+			// );
+			toast.error('Something went wrong')
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -222,7 +224,7 @@ export default function NewNote() {
 
 						<Divider sx={{ mb: 3, borderColor: "#E5E5E5" }} />
 
-						{errorMsg && (
+						{/* {errorMsg && (
 							<Alert
 								severity="error"
 								onClose={() => setErrorMsg("")}
@@ -230,7 +232,7 @@ export default function NewNote() {
 							>
 								{errorMsg}
 							</Alert>
-						)}
+						)} */}
 
 						<Stack spacing={3}>
 							<TextField

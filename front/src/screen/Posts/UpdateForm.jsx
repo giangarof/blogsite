@@ -121,14 +121,19 @@ export default function UpdateForm() {
 		e.preventDefault();
 		setErrorMsg("");
 
-		if (!post.title.trim()) {
-			setErrorMsg("Project title is required.");
-			return;
-		}
+		// if (!post.title.trim()) {
+		// 	setErrorMsg("Project title is required.");
+		// 	return;
+		// }
 
-		if (!post.description.trim()) {
-			setErrorMsg("Project description is required.");
-			return;
+		// if (!post.description.trim()) {
+		// 	setErrorMsg("Project description is required.");
+		// 	return;
+		// }
+
+		if (!post.title.trim() || !post.description.trim() || !post.link.trim()){
+			toast.error('Please, fill up all fields')
+			return
 		}
 
 		setIsLoading(true);
@@ -147,23 +152,24 @@ export default function UpdateForm() {
 				formData.append("image", newImage);
 			}
 
-			const response = await axios.put(`/api/post/${id}`, formData);
+			await axios.put(`/api/post/${id}`, formData);
 
-			sessionStorage.setItem(
-				"notification",
-				response.data?.message || "Project updated successfully.",
-			);
+			// sessionStorage.setItem(
+			// 	"notification",
+			// 	response.data?.message || "Project updated successfully.",
+			// );
 
 			navigate(`/post/${id}`);
 			toast.success("Project updated successfully");
 		} catch (error) {
 			console.error("Failed to update project:", error);
+			toast.error("Something went wrong")
 
-			setErrorMsg(
-				error.response?.data?.message ||
-					error.response?.data?.error ||
-					"Something went wrong while updating the project.",
-			);
+			// setErrorMsg(
+			// 	error.response?.data?.message ||
+			// 		error.response?.data?.error ||
+			// 		"Something went wrong while updating the project.",
+			// );
 		} finally {
 			setIsLoading(false);
 		}

@@ -68,18 +68,14 @@ export default function Signin() {
 		setLoading(true);
 
 		try {
-			const response = await axios.post("/api/user/signin", user);
+			await axios.post("/api/user/signin", user);
 
 			toast.success("Welcome back!");
 
 			navigate("/");
 		} catch (error) {
-			console.error("Sign-in failed:", error);
-
-			setErrorMsg(
-				error.response?.data?.message ||
-					"Unable to sign in. Please check your credentials and try again.",
-			);
+			// console.error("Sign-in failed:", error);
+			toast.error("Invalid credentials")
 		} finally {
 			setLoading(false);
 		}

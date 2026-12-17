@@ -52,7 +52,8 @@ export default function NoteByIdUpdate() {
 				const updateData = response.data.data;
 
 				if (!updateData) {
-					setErrorMsg("This note could not be found.");
+					// setErrorMsg("This note could not be found.");
+					toast.error("Note doesnt exist")
 					return;
 				}
 
@@ -62,10 +63,11 @@ export default function NoteByIdUpdate() {
 				setPostId(updateData._id || id);
 			} catch (error) {
 				console.error("Failed to fetch note:", error);
-				setErrorMsg(
-					error.response?.data?.message ||
-						"Unable to load this note. Please try again.",
-				);
+				// setErrorMsg(
+				// 	error.response?.data?.message ||
+				// 		"Unable to load this note. Please try again.",
+				// );
+				toast.error("Something went wrong.")
 			} finally {
 				setIsFetching(false);
 			}
@@ -101,14 +103,19 @@ export default function NoteByIdUpdate() {
 		e.preventDefault();
 		setErrorMsg("");
 
-		if (!title.trim()) {
-			setErrorMsg("Please enter a title for your note.");
-			return;
-		}
+		// if (!title.trim()) {
+		// 	setErrorMsg("Please enter a title for your note.");
+		// 	return;
+		// }
 
-		if (!about.trim()) {
-			setErrorMsg("Please enter a brief explanation of your note.");
-			return;
+		// if (!about.trim()) {
+		// 	setErrorMsg("Please enter a brief explanation of your note.");
+		// 	return;
+		// }
+
+		if (!title.trim() || !about.trim()) {
+			toast.error("Please fill up all fields")
+			return
 		}
 
 		// Quill can produce HTML even when its editor looks empty.
@@ -118,7 +125,8 @@ export default function NoteByIdUpdate() {
 			.trim();
 
 		if (!plainDescription) {
-			setErrorMsg("Please enter a description for your note.");
+			// setErrorMsg("Please enter a description for your note.");
+			toast.error("Something went wrong")
 			return;
 		}
 
@@ -137,12 +145,13 @@ export default function NoteByIdUpdate() {
 			navigate(`/note/${postId || id}`);
 		} catch (error) {
 			console.error("Failed to update note:", error);
+			toast.error("Something went wrong")
 
-			setErrorMsg(
-				error.response?.data?.message ||
-					error.response?.data?.error ||
-					"Something went wrong while updating your note.",
-			);
+			// setErrorMsg(
+			// 	error.response?.data?.message ||
+			// 		error.response?.data?.error ||
+			// 		"Something went wrong while updating your note.",
+			// );
 		} finally {
 			setIsLoading(false);
 		}
@@ -321,11 +330,11 @@ export default function NoteByIdUpdate() {
 
 					{/* Form fields */}
 					<Stack spacing={3} sx={{ p: { xs: 3, md: 5 } }}>
-						{errorMsg && (
+						{/* {errorMsg && (
 							<Alert severity="error" onClose={() => setErrorMsg("")}>
 								{errorMsg}
 							</Alert>
-						)}
+						)} */}
 
 						<TextField
 							label="Note title"
