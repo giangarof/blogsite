@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { useOutletContext } from "react-router-dom";
 
 import {
 	Alert,
@@ -41,6 +42,7 @@ const styles = {
 };
 
 export default function Signin() {
+	const { fetchProfile } = useOutletContext();
 	const navigate = useNavigate();
 
 	const [user, setUser] = useState({
@@ -59,6 +61,7 @@ export default function Signin() {
 			...prevUser,
 			[name]: value,
 		}));
+		
 	};
 
 	const login = async (event) => {
@@ -71,6 +74,8 @@ export default function Signin() {
 			await axios.post("/api/user/signin", user);
 
 			toast.success("Welcome back!");
+			const res = await fetchProfile();
+			console.log(res)
 
 			navigate("/");
 		} catch (error) {
@@ -116,7 +121,7 @@ export default function Signin() {
 							type={showPassword ? "text" : "password"}
 							value={user.password}
 							onChange={handleChange}
-							slotProps={{
+							slotprops={{
 								input: {
 									endAdornment: (
 										<InputAdornment position="end">

@@ -55,28 +55,12 @@ const styles = {
 	},
 };
 
-export default function Navbar() {
-	const [profile, setProfile] = useState(null);
+export default function Navbar({profile, setProfile}) {
+	// const [profile, setProfile] = useState(null);
 	const [anchorElNav, setAnchorElNav] = useState(null);
 
 	const isAuthenticated = Boolean(profile);
-
-	useEffect(() => {
-		const fetchProfile = async () => {
-			try {
-				const res = await axios.get("/api/user/profile");
-				setProfile(res.data.user);
-			} catch (error) {
-				setProfile(null);
-				console.error(
-					"Could not fetch profile:",
-					error.response?.data?.message || error.message,
-				);
-			}
-		};
-
-		fetchProfile();
-	}, []);
+	
 
 	const handleOpenNavMenu = (event) => {
 		setAnchorElNav(event.currentTarget);

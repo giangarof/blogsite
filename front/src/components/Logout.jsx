@@ -19,17 +19,18 @@ export default function Logout({ onLogout }) {
 		try {
 			await axios.post("/api/user/logout");
 
-			localStorage.removeItem("profile");
+			// localStorage.removeItem("profile");
 
 			// Update the Navbar's authentication state.
 			onLogout?.();
 			toast.success("See you soon!");
 			navigate("/", { replace: true });
 		} catch (error) {
-			console.error(
-				"Logout failed:",
-				error.response?.data?.message || error.message,
-			);
+			// console.error(
+			// 	"Logout failed:",
+			// 	error.response?.data?.message || error.message,
+			// );
+			console.log(error)
 		} finally {
 			setLoading(false);
 		}

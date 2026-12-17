@@ -33,8 +33,10 @@ import NotFound from "./components/NotFound.jsx";
 // Recovery
 import RestorePassword from "./screen/User/RestorePassword.jsx";
 import RestorePasswordUpdate from "./screen/User/RestorePasswordUpdate.jsx";
+import { useState } from "react";
 
 function App() {
+	// const [userLogged,setUserLogged] = useState('')
 	return (
 		<>
 			<BrowserRouter>
@@ -47,7 +49,7 @@ function App() {
 						<Route path="profile" element={<Profile />} />
 						<Route path="about" element={<AboutMe />} />
 						<Route path="/user/update" element={<UserUpdate />} />
-						<Route path="/signin" element={<Signin />} />
+						<Route path="/signin" element={<Signin  />} />
 						{/* <Route path="/signup" element={<Register />} /> */}
 						{/* Projects / Posts */}
 						<Route path="projects" element={<Projects />} />
